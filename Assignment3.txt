@@ -1,0 +1,31 @@
+Bryan 90122
+1. di File ProviderFileManager.kt
+fun generatePhotoUri(time: Long): FileInfo {
+    val name = "img_$time.jpg"
+    // This part determines the path (folder) and creates the file object
+    val file = File(
+        context.getExternalFilesDir(fileHelper.getPicturesFolder()),
+        name
+    )
+    // This generates the URI based on that file path
+    return FileInfo(
+        fileHelper.getUriFromFile(file),
+        file,
+        name,
+        fileHelper.getPicturesFolder(),
+        "image/jpeg"
+    )
+}
+
+2. Atribut URI merefer ke Content URI yang degenerate oleh FileProvider
+Atribut RelativePath merefer ke struktur folder didalam MediaStore dimana file final image/video harus disimpan
+
+3. Kronologikal order MediaStore
+- Preparation : generatePhotoUri akan menciptakan empty atau temporary file yang mengenerate content URI pointing menunjuk empty file tadi.
+- Aplikasi akan mempassing URI adi ke aplikasi external camera
+- Capture : User mengambil gambar, aplikasi kamera menulis data biner dari foto kedalam location yang ditunjuk oleh URI yang tadi dibuat.
+- Callback MainActivity, user mengkonfirmasi photo. Lalu mentrigger launcher callback success = true
+- Kemudian aplikasi memanggil providerFileManager.insertImageToStore
+- Setelah itu Android MediaStore membuat file foto baru di gallery, kemudian android memberikan URI baru untuk file foto yang baru ini. 
+- Aplikasi membuka stream untuk membaca temporary file tadi. Kemudian menyalin data bit-by-bit ke dalam MediaStore entry yang baru. 
+
